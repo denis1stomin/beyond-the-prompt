@@ -25,6 +25,7 @@ Build and preview:
 
 ```bash
 npm run docs:build
+npm run docs:test
 npm run docs:preview
 ```
 

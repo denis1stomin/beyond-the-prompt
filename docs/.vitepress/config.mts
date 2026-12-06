@@ -6,7 +6,21 @@ const site = new URL(process.env.PAGES_BASE_URL || 'https://denis1stomin.github.
 site.pathname = site.pathname.replace(/\/?$/, '/')
 const base = site.pathname
 const docs = fileURLToPath(new URL('../', import.meta.url))
-const route = (path: string) => path.replace(/index\.md$/, '').replace(/\.md$/, '')
+const route = (path: string) => path.replace(/(^|\/)index\.md$/, '$1').replace(/\.md$/, '')
+const russianHome = 'ru/index.md'
+const englishHome = 'en/index.md'
+const homeAlternates = [
+  { url: route(russianHome), lang: 'ru' },
+  { url: route(englishHome), lang: 'en' }
+]
+
+function localizedPages(path: string) {
+  if (path === russianHome || path === englishHome) {
+    return { ru: russianHome, en: englishHome }
+  }
+  const ru = path.replace(/^en\//, '')
+  return { ru, en: 'en/' + ru }
+}
 
 export default defineConfig({
   title: 'Beyond the Prompt',
@@ -14,13 +28,42 @@ export default defineConfig({
   cleanUrls: true,
   lastUpdated: true,
   head: [['link', { rel: 'icon', type: 'image/svg+xml', href: `${base}favicon.svg` }]],
-  sitemap: { hostname: site.href },
+  sitemap: {
+    hostname: site.href,
+    transformItems(items) {
+      return items.filter(({ url }) => url !== '').map((item) =>
+        homeAlternates.some(({ url }) => url === item.url)
+          ? { ...item, links: homeAlternates }
+          : item
+      )
+    }
+  },
+  transformPageData({ relativePath, frontmatter }) {
+    const english = relativePath.startsWith('en/')
+    const pages = localizedPages(relativePath)
+    const translation = english ? pages.ru : pages.en
+    const home = english ? russianHome : englishHome
+    return {
+      frontmatter: {
+        ...frontmatter,
+        languageLink: '/' + route(
+          translation !== 'index.md' && existsSync(docs + translation) ? translation : home
+        )
+      }
+    }
+  },
   transformHead({ pageData }) {
-    if (pageData.relativePath === '404.md') return [['meta', { name: 'robots', content: 'noindex' }]]
     const path = pageData.relativePath
+    if (path === 'index.md') {
+      return [
+        ['meta', { 'http-equiv': 'refresh', content: '0; url=' + base + route(englishHome) }],
+        ['link', { rel: 'canonical', href: new URL(route(englishHome), site).href }]
+      ]
+    }
+    if (path === '404.md') return [['meta', { name: 'robots', content: 'noindex' }]]
     const en = path.startsWith('en/')
-    const ruPath = en ? path.slice(3) : path
-    const pair = en ? ruPath : `en/${path}`
+    const pages = localizedPages(path)
+    const pair = en ? pages.ru : pages.en
     const title = `${pageData.title} | Beyond the Prompt`
     const description = pageData.description
     const url = new URL(route(path), site).href
@@ -45,9 +88,9 @@ export default defineConfig({
     ]
     if (existsSync(`${docs}${pair}`)) {
       head.push(
-        ['link', { rel: 'alternate', hreflang: 'ru', href: new URL(route(ruPath), site).href }],
-        ['link', { rel: 'alternate', hreflang: 'en', href: new URL(route(`en/${ruPath}`), site).href }],
-        ['link', { rel: 'alternate', hreflang: 'x-default', href: new URL(route(ruPath), site).href }],
+        ['link', { rel: 'alternate', hreflang: 'ru', href: new URL(route(pages.ru), site).href }],
+        ['link', { rel: 'alternate', hreflang: 'en', href: new URL(route(pages.en), site).href }],
+        ['link', { rel: 'alternate', hreflang: 'x-default', href: new URL(route(pages.en), site).href }],
         ['meta', { property: 'og:locale:alternate', content: en ? 'ru_RU' : 'en_US' }]
       )
     }
@@ -55,15 +98,16 @@ export default defineConfig({
   },
   locales: {
     root: {
-      label: 'Русский',
+      link: '/ru/',
       lang: 'ru-RU',
       description: 'Архитектурное мышление в эпоху AI',
       themeConfig: {
         nav: [
-          { text: 'Главная', link: '/' },
+          { text: 'Главная', link: '/ru/' },
           { text: 'Гайды', link: '/guides/' },
           { text: 'Архитектура', link: '/architecture/vendor-lock-in' },
-          { text: 'Об авторе', link: '/about' }
+          { text: 'Об авторе', link: '/about' },
+          { component: 'LanguageLink' }
         ],
         sidebar: {
           '/guides/': [
@@ -80,7 +124,6 @@ export default defineConfig({
       }
     },
     en: {
-      label: 'English',
       lang: 'en-US',
       description: 'Architectural thinking in the age of AI',
       themeConfig: {
@@ -88,7 +131,8 @@ export default defineConfig({
           { text: 'Home', link: '/en/' },
           { text: 'Guides', link: '/en/guides/' },
           { text: 'Architecture', link: '/en/architecture/vendor-lock-in' },
-          { text: 'About', link: '/en/about' }
+          { text: 'About', link: '/en/about' },
+          { component: 'LanguageLink' }
         ],
         sidebar: {
           '/en/guides/': [
