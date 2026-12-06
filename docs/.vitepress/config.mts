@@ -2,17 +2,19 @@ import { defineConfig, type HeadConfig } from 'vitepress'
 import { existsSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 
-const site = 'https://denis1stomin.github.io/beyond-the-prompt/'
+const site = new URL(process.env.PAGES_BASE_URL || 'https://denis1stomin.github.io/beyond-the-prompt/')
+site.pathname = site.pathname.replace(/\/?$/, '/')
+const base = site.pathname
 const docs = fileURLToPath(new URL('../', import.meta.url))
 const route = (path: string) => path.replace(/index\.md$/, '').replace(/\.md$/, '')
 
 export default defineConfig({
   title: 'Beyond the Prompt',
-  base: '/beyond-the-prompt/', // Adjust for custom domain or repo rename
+  base,
   cleanUrls: true,
   lastUpdated: true,
-  head: [['link', { rel: 'icon', type: 'image/svg+xml', href: '/beyond-the-prompt/favicon.svg' }]],
-  sitemap: { hostname: site },
+  head: [['link', { rel: 'icon', type: 'image/svg+xml', href: `${base}favicon.svg` }]],
+  sitemap: { hostname: site.href },
   transformHead({ pageData }) {
     if (pageData.relativePath === '404.md') return [['meta', { name: 'robots', content: 'noindex' }]]
     const path = pageData.relativePath

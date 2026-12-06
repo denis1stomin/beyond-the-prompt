@@ -23,7 +23,11 @@ jobs:
         with:
           node-version: '22'
       - run: npm ci --no-audit --no-fund
+      - uses: actions/configure-pages@v5
+        id: pages
       - run: npm run docs:build
+        env:
+          PAGES_BASE_URL: ${{ steps.pages.outputs.base_url }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: docs/.vitepress/dist

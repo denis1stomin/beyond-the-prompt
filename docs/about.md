@@ -19,6 +19,6 @@ description: "Профессиональный архитектор ПО об AI
 
 ## Автор
 
-Профессиональный архитектор ПО, исследующий AI Engineering: инженерные компромиссы, воспроизводимость и ограничения. [GitHub: denis1stomin](https://github.com/denis1stomin) · [Beyond the Prompt](https://denis1stomin.github.io/beyond-the-prompt/).
+Профессиональный архитектор ПО, исследующий AI Engineering: инженерные компромиссы, воспроизводимость и ограничения. [GitHub: denis1stomin](https://github.com/denis1stomin) · [Beyond the Prompt](/).
 
 Гайды различают проверку документации и выполнение на целевой ОС. Автор проверил подход к настройке OpenCode v2.3.0 на macOS 18 ноября 2026 года; Windows, Linux и Claude Code автором не проверены.

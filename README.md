@@ -8,7 +8,7 @@
 
 An independent bilingual AI Engineering publication by a professional software architect: practical guides, architectural trade-offs, reproducible experiments, and workflows.
 
-[Website](https://denis1stomin.github.io/beyond-the-prompt/) · [Author on GitHub](https://github.com/denis1stomin)
+[Website](https://blog.denis1stomin.com/) · [Author on GitHub](https://github.com/denis1stomin)
 
 The RU and EN guides cover the same setup and safety constraints. The author tested the setup approach with OpenCode v2.3.0 on macOS on November 18, 2026; Windows, Linux and Claude Code remain untested by the author. Documentation review and stub checks do not establish live API compatibility.
 
@@ -33,8 +33,8 @@ npm run docs:preview
 1. Push `main` to the repository `denis1stomin/beyond-the-prompt`.
 2. Set **Settings → Pages → Build and deployment → GitHub Actions**.
 3. The included `.github/workflows/deploy.yml` builds and publishes the VitePress site.
-4. Live address: `https://denis1stomin.github.io/beyond-the-prompt/`.
-5. `base` in `docs/.vitepress/config.mts` is set to `/beyond-the-prompt/`; change it if the repo is renamed or a custom domain is used.
+4. Set blog.denis1stomin.com as the custom domain in **Settings → Pages**, with a DNS CNAME from blog to denis1stomin.github.io.
+5. Run the workflow again after changing the Pages domain. The build uses the URL returned by GitHub Pages for asset paths and site metadata. Enable **Enforce HTTPS** once the certificate is ready.
 
 The workflow uses `npm ci` with the committed `package-lock.json` for reproducible installs.
 
